@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academic Prompt Lab</title>
+<style>
+  :root {
+    --bg:#f4f4f8;--surface:#fff;--surface2:#f0f0f6;--border:#d4d4e8;--border-hi:#c4b5fd;
+    --text:#1a1a2e;--text-muted:#5a5a7a;--text-dim:#9090b0;--text-label:#3a3a5a;--text-card:#2a2a4a;
+    --accent:#7c3aed;--accent-dark:#6d28d9;--accent-deep:#5b21b6;
+    --accent-soft:rgba(124,58,237,.1);--accent-glow:rgba(124,58,237,.35);
+    --inter:#6d28d9;--inter-bg:#f3f0ff;--inter-border:#c4b5fd;
+    --inter-active-bg:linear-gradient(135deg,#ddd6fe 0%,#ede9fe 100%);
+    --active-bg:linear-gradient(135deg,#ede9fe 0%,#ddd6fe 100%);
+    --toggle-on-bg:#fffbeb;--toggle-on-border:#f59e0b;
+    --hint-bg:#f5f3ff;--hint-border:#c4b5fd;--hint-text:#6d28d9;--hint-title:#5b21b6;
+    --output-bg:#f8f8fc;--char-bg:#f0f0f8;
+    --warning:#dc2626;--success:#059669;
+    --shadow1:0 1px 3px rgba(0,0,0,.08),0 2px 6px 1px rgba(0,0,0,.05);
+    --shadow2:0 2px 6px rgba(0,0,0,.08),0 6px 16px 4px rgba(124,58,237,.08);
+    --lang-bg:#f0f0f8;--lang-border:#d4d4e8;--lang-text:#3a3a5a;
+    --lang-active-bg:#ede9fe;--lang-active-border:#7c3aed;--lang-active-text:#5b21b6;
+    --seminal:#1e40af;--seminal-bg:#eff6ff;--seminal-border:#bfdbfe;
+    --breakthrough:#065f46;--breakthrough-bg:#ecfdf5;--breakthrough-border:#a7f3d0;
+    --pedagogical:#92400e;--pedagogical-bg:#fffbeb;--pedagogical-border:#fde68a;
+  }
+  @media(prefers-color-scheme:dark){
+    :root{
+      --bg:#1a1a2e;--surface:#16213e;--surface2:#1e1e3a;--border:#2a2a4a;--border-hi:#3b2d6b;
+      --text:#e0e0e0;--text-muted:#a0a0b8;--text-dim:#6b6b8a;--text-label:#c8c8d8;--text-card:#d0d0e0;
+      --accent:#7c3aed;--accent-dark:#6d28d9;--accent-deep:#5b21b6;
+      --accent-soft:rgba(124,58,237,.15);--accent-glow:rgba(124,58,237,.4);
+      --inter:#a78bfa;--inter-bg:#1e1845;--inter-border:#3b2d6b;
+      --inter-active-bg:linear-gradient(135deg,#3b2d6b 0%,#2d1b69 100%);
+      --active-bg:linear-gradient(135deg,#2d1b69 0%,#1e1145 100%);
+      --toggle-on-bg:#2a2415;--toggle-on-border:#f59e0b;
+      --hint-bg:#1a1a35;--hint-border:#3b2d6b;--hint-text:#a78bfa;--hint-title:#c4b5fd;
+      --output-bg:#121228;--char-bg:#1e1e3a;
+      --warning:#f87171;--success:#34d399;
+      --shadow1:0 1px 3px rgba(0,0,0,.4),0 2px 6px 1px rgba(0,0,0,.25);
+      --shadow2:0 2px 6px rgba(0,0,0,.4),0 6px 16px 4px rgba(124,58,237,.1);
+      --lang-bg:#1e1e3a;--lang-border:#2a2a4a;--lang-text:#c8c8d8;
+      --lang-active-bg:#2d1b69;--lang-active-border:#7c3aed;--lang-active-text:#c4b5fd;
+      --seminal:#93c5fd;--seminal-bg:#1e3a5f;--seminal-border:#1e40af;
+      --breakthrough:#6ee7b7;--breakthrough-bg:#064e3b;--breakthrough-border:#065f46;
+      --pedagogical:#fcd34d;--pedagogical-bg:#451a03;--pedagogical-border:#92400e;
+    }
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:var(--bg);min-height:100vh;color:var(--text);padding:2rem 1rem;transition:background .2s,color .2s;}
+  .container{max-width:1100px;margin:0 auto;}
+  .header{text-align:center;margin-bottom:2rem;}
+  .header h1{font-size:2rem;font-weight:600;margin-bottom:.5rem;color:var(--text);letter-spacing:-.5px;}
+  .header p{font-size:.95rem;color:var(--text-muted);}
+
+  /* ── Tab nav ── */
+  .tab-nav{display:flex;gap:0;border-radius:10px;overflow:hidden;border:1px solid var(--border);margin-bottom:1.5rem;background:var(--surface2);}
+  .tab-btn{flex:1;background:transparent;border:none;padding:.75rem 1rem;font-size:.9rem;font-weight:500;cursor:pointer;color:var(--text-muted);font-family:inherit;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:.5rem;}
+  .tab-btn:not(:last-child){border-right:1px solid var(--border);}
+  .tab-btn.active{background:var(--accent);color:#fff;}
+  .tab-btn:hover:not(.active){background:var(--surface);color:var(--text);}
+
+  /* ── API Key banner ── */
+  .api-banner{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;}
+  .api-banner label{font-size:.85rem;font-weight:500;color:var(--text-label);white-space:nowrap;}
+  .api-banner input{flex:1;min-width:180px;padding:.5rem .75rem;border:1px solid var(--border);border-radius:7px;font-size:.85rem;font-family:monospace;background:var(--surface2);color:var(--text);transition:border-color .2s;}
+  .api-banner input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+  .api-banner .key-status{font-size:.8rem;padding:.3rem .7rem;border-radius:5px;font-weight:500;white-space:nowrap;}
+  .key-ok{background:var(--breakthrough-bg);color:var(--breakthrough);border:1px solid var(--breakthrough-border);}
+  .key-missing{background:var(--seminal-bg);color:var(--seminal);border:1px solid var(--seminal-border);}
+
+  /* ── Cards ── */
+  .card{background:var(--surface);border-radius:12px;padding:2rem;box-shadow:var(--shadow1);margin-bottom:1.5rem;border:1px solid var(--border);transition:box-shadow .2s;}
+  .card:hover{box-shadow:var(--shadow2);}
+  .input-section{margin-bottom:1.5rem;}
+  label{display:block;margin-bottom:.5rem;font-weight:500;color:var(--text-label);font-size:.9rem;}
+  input,textarea{width:100%;padding:.75rem;border:1px solid var(--border);border-radius:8px;font-size:.95rem;font-family:inherit;transition:border-color .2s,box-shadow .2s;background:var(--surface2);color:var(--text);}
+  input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);}
+  input::placeholder,textarea::placeholder{color:var(--text-dim);}
+
+  /* ── Prompt tab pieces ── */
+  .section-label{display:flex;align-items:center;gap:.75rem;font-weight:600;color:var(--text-label);font-size:.85rem;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.85rem;margin-top:.25rem;}
+  .section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+  .section-label.interdisciplinar{color:var(--inter);}
+  .section-label.interdisciplinar::after{background:var(--inter-border);}
+  .templates{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.65rem;margin-bottom:.5rem;}
+  .template-btn{background:var(--surface2);border:1px solid var(--border);padding:.85rem 1rem;border-radius:10px;cursor:pointer;transition:all .2s;text-align:left;font-size:.875rem;color:var(--text-card);font-weight:500;display:flex;align-items:center;gap:.5rem;font-family:inherit;}
+  .template-btn:hover{background:var(--surface);border-color:var(--accent);transform:translateY(-1px);}
+  .template-btn.active{background:var(--active-bg);border-color:var(--accent);color:var(--inter);}
+  .template-btn.inter{border-color:var(--inter-border);background:var(--inter-bg);}
+  .template-btn.inter:hover{border-color:var(--inter);}
+  .template-btn.inter.active{background:var(--inter-active-bg);border-color:var(--inter);color:var(--inter);}
+  .template-btn span{font-size:1.2rem;flex-shrink:0;}
+  .generate-btn{background:var(--accent);color:#fff;border:none;padding:.875rem 2rem;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;transition:all .2s;width:100%;box-shadow:0 2px 8px 0 rgba(124,58,237,.3);font-family:inherit;}
+  .generate-btn:hover{background:var(--accent-dark);box-shadow:0 4px 16px 0 var(--accent-glow);}
+  .generate-btn:active{background:var(--accent-deep);}
+  .generate-btn:disabled{opacity:.5;cursor:not-allowed;}
+  .toggle-row{display:flex;align-items:center;gap:.75rem;padding:.9rem 1rem;border:1px solid var(--border);border-radius:8px;background:var(--surface2);cursor:pointer;transition:all .2s;margin-bottom:1.25rem;user-select:none;}
+  .toggle-row:hover{border-color:var(--accent);}
+  .toggle-row.on{border-color:var(--toggle-on-border);background:var(--toggle-on-bg);}
+  .toggle-switch{width:36px;height:20px;border-radius:10px;background:#ccc;position:relative;flex-shrink:0;transition:background .2s;}
+  .toggle-switch.on{background:#f59e0b;}
+  .toggle-knob{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+  .toggle-switch.on .toggle-knob{left:19px;}
+  .toggle-label{font-size:.875rem;font-weight:500;color:var(--text-card);}
+  .toggle-desc{font-size:.8rem;color:var(--text-dim);margin-left:auto;}
+  .output-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;}
+  .output-header h3{font-size:1.1rem;font-weight:500;color:var(--text);}
+  .output-box{background:var(--output-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem;font-family:'Roboto Mono','Consolas','Monaco',monospace;font-size:.82rem;line-height:1.65;white-space:pre-wrap;max-height:520px;overflow-y:auto;color:var(--text-card);}
+  .copy-btn{background:var(--accent);color:#fff;border:none;padding:.625rem 1.25rem;border-radius:6px;font-size:.9rem;font-weight:500;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.5rem;font-family:inherit;}
+  .copy-btn:hover{background:var(--accent-dark);}
+  .copy-btn.copied{background:var(--success);}
+  .char-count{font-size:.8rem;color:var(--text-dim);margin-top:.75rem;padding:.5rem .75rem;background:var(--char-bg);border-radius:6px;display:inline-block;}
+  .warning-text{color:var(--warning);font-weight:500;}
+  .focus-recommended{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-soft);}
+  .recommended-badge{color:var(--inter);font-weight:600;font-size:.85rem;}
+  #focusHintBox{display:none;margin-top:.6rem;padding:.75rem 1rem;background:var(--hint-bg);border:1px solid var(--hint-border);border-radius:8px;font-size:.82rem;color:var(--hint-text);line-height:1.6;}
+  #focusHintTitle{font-weight:600;margin-bottom:.35rem;color:var(--hint-title);}
+
+  /* ── Lang switcher ── */
+  .lang-switcher{display:inline-flex;gap:0;border-radius:8px;overflow:hidden;border:1px solid var(--lang-border);margin-bottom:1rem;}
+  .lang-btn{background:var(--lang-bg);border:none;padding:.45rem 1rem;font-size:.82rem;font-weight:600;cursor:pointer;color:var(--lang-text);font-family:inherit;transition:all .18s;letter-spacing:.3px;}
+  .lang-btn:first-child{border-right:1px solid var(--lang-border);}
+  .lang-btn.active{background:var(--lang-active-bg);color:var(--lang-active-text);border-color:var(--lang-active-border);}
+  .lang-btn:hover:not(.active){filter:brightness(1.08);}
+
+  /* ── Literature Finder ── */
+  .lit-controls{display:grid;grid-template-columns:1fr auto;gap:.75rem;align-items:end;margin-bottom:1.25rem;}
+  .lit-controls input{margin:0;}
+  .lit-go-btn{background:var(--accent);color:#fff;border:none;padding:.75rem 1.5rem;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;transition:all .2s;box-shadow:0 2px 8px 0 rgba(124,58,237,.3);}
+  .lit-go-btn:hover{background:var(--accent-dark);}
+  .lit-go-btn:disabled{opacity:.5;cursor:not-allowed;}
+  .lit-options{display:flex;gap:.65rem;flex-wrap:wrap;margin-bottom:1.25rem;}
+  .lit-opt-btn{background:var(--surface2);border:1px solid var(--border);padding:.5rem 1rem;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:500;color:var(--text-card);font-family:inherit;transition:all .18s;display:flex;align-items:center;gap:.4rem;}
+  .lit-opt-btn.active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}
+  .lit-opt-btn:hover:not(.active){border-color:var(--accent);}
+  .lit-loading{text-align:center;padding:3rem 1rem;color:var(--text-muted);}
+  .lit-loading .spinner{display:inline-block;width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:1rem;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .lit-error{padding:1rem;background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.25);border-radius:8px;color:var(--warning);font-size:.9rem;}
+  .lit-sections{display:flex;flex-direction:column;gap:1.25rem;}
+  .lit-section{border-radius:10px;border:1px solid;overflow:hidden;}
+  .lit-section.seminal{border-color:var(--seminal-border);}
+  .lit-section.breakthrough{border-color:var(--breakthrough-border);}
+  .lit-section.pedagogical{border-color:var(--pedagogical-border);}
+  .lit-section-header{padding:.75rem 1rem;display:flex;align-items:center;gap:.6rem;font-weight:600;font-size:.9rem;}
+  .lit-section.seminal .lit-section-header{background:var(--seminal-bg);color:var(--seminal);}
+  .lit-section.breakthrough .lit-section-header{background:var(--breakthrough-bg);color:var(--breakthrough);}
+  .lit-section.pedagogical .lit-section-header{background:var(--pedagogical-bg);color:var(--pedagogical);}
+  .lit-section-icon{font-size:1.1rem;}
+  .lit-section-count{margin-left:auto;font-size:.8rem;opacity:.7;}
+  .lit-items{padding:.5rem 0;}
+  .lit-item{padding:.85rem 1rem;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:.3rem;}
+  .lit-item:last-child{border-bottom:none;}
+  .lit-item-title{font-weight:500;font-size:.9rem;color:var(--text);}
+  .lit-item-meta{font-size:.8rem;color:var(--text-muted);}
+  .lit-item-why{font-size:.82rem;color:var(--text-muted);font-style:italic;border-left:3px solid var(--border);padding-left:.6rem;margin-top:.2rem;}
+  .lit-item-actions{display:flex;gap:.5rem;margin-top:.3rem;flex-wrap:wrap;}
+  .lit-tag{font-size:.72rem;padding:.2rem .55rem;border-radius:4px;font-weight:500;}
+  .lit-tag.seminal{background:var(--seminal-bg);color:var(--seminal);}
+  .lit-tag.breakthrough{background:var(--breakthrough-bg);color:var(--breakthrough);}
+  .lit-tag.pedagogical{background:var(--pedagogical-bg);color:var(--pedagogical);}
+  .lit-action-btn{font-size:.78rem;padding:.25rem .65rem;border-radius:5px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;color:var(--text-muted);font-family:inherit;transition:all .15s;}
+  .lit-action-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .lit-action-btn.added{border-color:var(--success);color:var(--success);background:rgba(5,150,105,.08);}
+  .notebooklm-export{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:1rem 1.25rem;margin-top:1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;}
+  .notebooklm-export span{font-size:.88rem;color:var(--text-muted);}
+  .export-btn{background:var(--accent);color:#fff;border:none;padding:.55rem 1.1rem;border-radius:6px;font-size:.85rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;}
+  .export-btn:hover{background:var(--accent-dark);}
+  .export-btn:disabled{opacity:.5;cursor:not-allowed;}
+  .depth-row{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;}
+  .depth-row label{font-size:.85rem;color:var(--text-label);white-space:nowrap;margin:0;}
+  .depth-select{padding:.45rem .75rem;border:1px solid var(--border);border-radius:7px;font-size:.85rem;font-family:inherit;background:var(--surface2);color:var(--text);cursor:pointer;}
+  .depth-select:focus{outline:none;border-color:var(--accent);}
+  @media(max-width:640px){.lit-controls{grid-template-columns:1fr;}.templates{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));}.header h1{font-size:1.5rem;}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="lang-switcher">
+      <button class="lang-btn active" id="btnEN" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" id="btnPT" onclick="setLang('pt')">PT</button>
+    </div>
+    <h1 id="h-title">🔬 Academic Prompt Lab</h1>
+    <p id="h-sub">Advanced toolkit for deep analysis, interdisciplinary synthesis and epistemic guardrails</p>
+  </div>
+
+  <!-- API Key Banner -->
+  <div class="api-banner">
+    <label for="apiKeyInput">🔑 Anthropic API Key</label>
+    <input type="password" id="apiKeyInput" placeholder="sk-ant-..." oninput="updateKeyStatus()" autocomplete="off">
+    <span class="key-status key-missing" id="keyStatus">Not set — needed for Literature Finder</span>
+    <span style="font-size:.78rem;color:var(--text-dim);">Stored in memory only — never sent anywhere else</span>
+  </div>
+
+  <!-- Tab Nav -->
+  <div class="tab-nav">
+    <button class="tab-btn active" id="tab-prompt" onclick="switchTab('prompt')">📝 Prompt Generator</button>
+    <button class="tab-btn" id="tab-lit" onclick="switchTab('lit')">📚 Literature Finder</button>
+  </div>
+
+  <!-- ════════════════ PROMPT TAB ════════════════ -->
+  <div id="pane-prompt">
+    <div class="card">
+      <div class="input-section">
+        <label id="lbl-type" for="reportType">Desired Report Type:</label>
+        <input type="text" id="reportType" placeholder="Describe the type of analysis you need...">
+      </div>
+      <div class="input-section">
+        <div class="section-label" id="sec-source">Source Analysis</div>
+        <div class="templates" id="tpl-base"></div>
+        <div class="section-label interdisciplinar" id="sec-inter" style="margin-top:1.25rem;">Interdisciplinary Multi-source Synthesis</div>
+        <div class="templates" id="tpl-inter"></div>
+      </div>
+      <div class="input-section">
+        <label for="customFocus" id="lbl-focus">Specific Focus <span id="recommendedLabel" class="recommended-badge" style="display:none;">(recommended)</span>:</label>
+        <textarea id="customFocus" rows="3" placeholder="Describe specific aspects to prioritize in the analysis..."></textarea>
+        <div id="focusHintBox">
+          <div id="focusHintTitle">💡 For best results, include:</div>
+          <div id="focusHintText"></div>
+        </div>
+      </div>
+      <div class="toggle-row" id="guardrailToggle" onclick="toggleGuardrail()">
+        <div class="toggle-switch" id="toggleSwitch"><div class="toggle-knob"></div></div>
+        <span class="toggle-label" id="lbl-guardrail">🛡️ Rigorous Mode (Guardrail)</span>
+        <span class="toggle-desc" id="desc-guardrail">Adds author/work references and reference list at the end</span>
+      </div>
+      <div class="toggle-row" id="podcastToggle" onclick="togglePodcast()">
+        <div class="toggle-switch" id="podcastSwitch"><div class="toggle-knob"></div></div>
+        <span class="toggle-label" id="lbl-podcast">🎙️ Podcast Mode</span>
+        <span class="toggle-desc" id="desc-podcast">Scope control and anti-hallucination for Audio Overview</span>
+      </div>
+      <button class="generate-btn" onclick="generatePrompt()" id="btn-generate">🚀 Generate Prompt</button>
+    </div>
+
+    <div class="card" id="outputSection" style="display:none;">
+      <div class="output-header">
+        <h3 id="lbl-output">Generated Prompt</h3>
+        <button class="copy-btn" onclick="copyPrompt()"><span id="copyIcon">📋</span><span id="copyText">Copy</span></button>
+      </div>
+      <div class="output-box" id="promptOutput"></div>
+      <div class="char-count" id="charCount"></div>
+    </div>
+  </div>
+
+  <!-- ════════════════ LITERATURE FINDER TAB ════════════════ -->
+  <div id="pane-lit" style="display:none;">
+    <div class="card">
+      <div style="margin-bottom:.75rem;">
+        <label for="litTopic" style="margin-bottom:.5rem;display:block;">Research Topic</label>
+        <div class="lit-controls">
+          <input type="text" id="litTopic" placeholder="e.g. Quantum error correction, Critical race theory, Transformer architectures…" onkeydown="if(event.key==='Enter')findLiterature()">
+          <button class="lit-go-btn" id="litGoBtn" onclick="findLiterature()">🔍 Find Literature</button>
+        </div>
+      </div>
+
+      <div class="depth-row">
+        <label for="depthSelect">Depth:</label>
+        <select id="depthSelect" class="depth-select">
+          <option value="focused">Focused (5 per category)</option>
+          <option value="standard" selected>Standard (8 per category)</option>
+          <option value="comprehensive">Comprehensive (12 per category)</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom:.5rem;font-size:.85rem;color:var(--text-label);font-weight:500;">Include categories:</div>
+      <div class="lit-options">
+        <button class="lit-opt-btn active" id="opt-seminal" onclick="toggleOpt('seminal')">📖 Seminal Works</button>
+        <button class="lit-opt-btn active" id="opt-breakthrough" onclick="toggleOpt('breakthrough')">⚡ Breakthrough Papers</button>
+        <button class="lit-opt-btn active" id="opt-pedagogical" onclick="toggleOpt('pedagogical')">🎓 Pedagogical Resources</button>
+      </div>
+    </div>
+
+    <div id="litResults"></div>
+  </div>
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+let lang='en', activeTemplate=null, guardrailOn=false, podcastOn=false;
+let litOpts={seminal:true,breakthrough:true,pedagogical:true};
+let notebookQueue=[];
+let currentResults=null;
+
+// ── API Key ───────────────────────────────────────────────────────────────────
+function getApiKey(){return document.getElementById('apiKeyInput').value.trim();}
+function updateKeyStatus(){
+  const k=getApiKey();
+  const el=document.getElementById('keyStatus');
+  if(k.startsWith('sk-ant-')&&k.length>20){
+    el.textContent='✓ Key set';el.className='key-status key-ok';
+  } else if(k.length>0){
+    el.textContent='⚠ Looks incomplete';el.className='key-status key-missing';
+  } else {
+    el.textContent='Not set — needed for Literature Finder';el.className='key-status key-missing';
+  }
+}
+
+// ── Tab switch ────────────────────────────────────────────────────────────────
+function switchTab(t){
+  document.getElementById('pane-prompt').style.display=t==='prompt'?'':'none';
+  document.getElementById('pane-lit').style.display=t==='lit'?'':'none';
+  document.getElementById('tab-prompt').classList.toggle('active',t==='prompt');
+  document.getElementById('tab-lit').classList.toggle('active',t==='lit');
+}
+
+// ── Lit option toggles ────────────────────────────────────────────────────────
+function toggleOpt(o){
+  litOpts[o]=!litOpts[o];
+  document.getElementById('opt-'+o).classList.toggle('active',litOpts[o]);
+}
+
+// ── Literature Finder ─────────────────────────────────────────────────────────
+async function findLiterature(){
+  const topic=document.getElementById('litTopic').value.trim();
+  if(!topic){alert('Please enter a research topic.');return;}
+  const key=getApiKey();
+  if(!key||!key.startsWith('sk-ant-')){
+    alert('Please enter a valid Anthropic API key in the banner above.\n\nThe Literature Finder calls the Claude API directly from your browser.');
+    return;
+  }
+  const depth=document.getElementById('depthSelect').value;
+  const counts={focused:5,standard:8,comprehensive:12};
+  const n=counts[depth];
+  const cats=[];
+  if(litOpts.seminal)cats.push('seminal');
+  if(litOpts.breakthrough)cats.push('breakthrough');
+  if(litOpts.pedagogical)cats.push('pedagogical');
+  if(!cats.length){alert('Select at least one category.');return;}
+
+  notebookQueue=[];
+  currentResults=null;
+  document.getElementById('litGoBtn').disabled=true;
+  document.getElementById('litResults').innerHTML=`
+    <div class="lit-loading">
+      <div class="spinner"></div>
+      <div style="font-size:.95rem;">Searching the scholarly landscape for <strong>${escHtml(topic)}</strong>…</div>
+      <div style="font-size:.82rem;color:var(--text-dim);margin-top:.5rem;">Claude is identifying foundational, breakthrough and pedagogical works</div>
+    </div>`;
+
+  const catDescriptions={
+    seminal:`Return exactly ${n} seminal works: foundational texts, canonical papers, or books that ESTABLISHED this field. Focus on original contributions that introduced key concepts, frameworks, or methods. NOT review articles about them.`,
+    breakthrough:`Return exactly ${n} breakthrough papers: high-impact advances from roughly the last 10-15 years that significantly changed understanding or opened new directions. Include landmark experiments or paradigm-shifting theoretical contributions.`,
+    pedagogical:`Return exactly ${n} pedagogical resources: the BEST resources for learning this topic — graduate textbooks, excellent review articles, tutorial papers, or accessible introductory books. Prefer freely available resources (arXiv, open textbooks) where possible.`
+  };
+
+  const itemSchema=`[{"title":"Full title","authors":"Last, F. et al.","year":2000,"venue":"Journal / Publisher","type":"paper|book|review|textbook|preprint","why":"2-3 sentences on why this belongs here","notebooklm_query":"short google scholar query","importance":"1-5 integer where 5=most important","level":"one of: Introductory | Intermediate | Advanced | Graduate | Research-Frontier","read_order":1}]`;
+
+  async function fetchCategory(cat){
+    const prompt=`You are an expert academic librarian. The user is building a NotebookLM notebook on: "${topic}"
+
+Task: ${catDescriptions[cat]}
+
+Respond ONLY with a valid JSON array (no markdown, no preamble, no trailing text) matching this schema:
+${itemSchema}
+
+Rules:
+- Real verifiable works only
+- Keep "why" under 40 words
+- Keep "notebooklm_query" under 10 words
+- "importance": integer 1–5 (5 = most important/cited/influential in the field)
+- "level": exactly one of: Introductory | Intermediate | Advanced | Graduate | Research-Frontier
+- "read_order": integer starting at 1, suggesting the ideal reading sequence within this category
+- Output ONLY the JSON array starting with [ and ending with ]`;
+
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:10000,messages:[{role:'user',content:prompt}]})
+    });
+    if(!resp.ok){const err=await resp.json().catch(()=>({}));throw new Error(err.error?.message||`API error ${resp.status}`);}
+    const data=await resp.json();
+    let raw=data.content[0].text.trim().replace(/^```json\s*/,'').replace(/^```\s*/,'').replace(/\s*```$/,'').trim();
+    // ensure it starts and ends correctly
+    const start=raw.indexOf('[');
+    const end=raw.lastIndexOf(']');
+    if(start!==-1&&end!==-1)raw=raw.slice(start,end+1);
+    return JSON.parse(raw);
+  }
+
+  try{
+    const result={topic,categories:{}};
+    for(let i=0;i<cats.length;i++){
+      const cat=cats[i];
+      const loadingMsgs={seminal:'📖 Finding seminal works…',breakthrough:'⚡ Finding breakthrough papers…',pedagogical:'🎓 Finding pedagogical resources…'};
+      document.querySelector('.lit-loading div:last-child').textContent=loadingMsgs[cat]||`Loading ${cat}…`;
+      result.categories[cat]=await fetchCategory(cat);
+    }
+    currentResults=result;
+    renderLiterature(result,cats);
+  } catch(e){
+    document.getElementById('litResults').innerHTML=`<div class="card"><div class="lit-error">❌ <strong>Error:</strong> ${escHtml(e.message)}<br><br>Check your API key is valid and has credits. Open browser DevTools → Console for details.</div></div>`;
+  } finally{
+    document.getElementById('litGoBtn').disabled=false;
+  }
+}
+
+function renderLiterature(data,cats){
+  const catMeta={
+    seminal:{cls:'seminal',icon:'📖',label:'Seminal Works'},
+    breakthrough:{cls:'breakthrough',icon:'⚡',label:'Breakthrough Papers'},
+    pedagogical:{cls:'pedagogical',icon:'🎓',label:'Pedagogical Resources'}
+  };
+  const levelMeta={
+    'Introductory':    {bg:'#dcfce7',color:'#166534',dark:'#14532d'},
+    'Intermediate':    {bg:'#dbeafe',color:'#1e40af',dark:'#1e3a8a'},
+    'Advanced':        {bg:'#fef9c3',color:'#854d0e',dark:'#713f12'},
+    'Graduate':        {bg:'#f3e8ff',color:'#6b21a8',dark:'#581c87'},
+    'Research-Frontier':{bg:'#fee2e2',color:'#991b1b',dark:'#7f1d1d'},
+  };
+  function starRating(n){
+    const s=Math.max(1,Math.min(5,parseInt(n)||3));
+    return '★'.repeat(s)+'☆'.repeat(5-s);
+  }
+  function importanceLabel(n){
+    const s=parseInt(n)||3;
+    const labels={1:'Supplementary',2:'Useful',3:'Important',4:'Essential',5:'Must-Read'};
+    return labels[s]||'Important';
+  }
+  let html=`<div class="lit-sections">`;
+  for(const c of cats){
+    const items=(data.categories[c]||[]).sort((a,b)=>(a.read_order||99)-(b.read_order||99));
+    const m=catMeta[c];
+    html+=`<div class="lit-section ${m.cls}">
+      <div class="lit-section-header">
+        <span class="lit-section-icon">${m.icon}</span>
+        <span>${m.label}</span>
+        <span class="lit-section-count">${items.length} works</span>
+      </div>
+      <div class="lit-items">`;
+    items.forEach((item,i)=>{
+      const qid=`${c}-${i}`;
+      const imp=parseInt(item.importance)||3;
+      const lv=item.level||'Intermediate';
+      const lm=levelMeta[lv]||levelMeta['Intermediate'];
+      const stars=starRating(imp);
+      const impLbl=importanceLabel(imp);
+      const readOrd=item.read_order||i+1;
+      html+=`<div class="lit-item">
+        <div style="display:flex;align-items:flex-start;gap:.6rem;">
+          <div style="flex-shrink:0;width:24px;height:24px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:600;color:var(--text-muted);">${readOrd}</div>
+          <div style="flex:1;min-width:0;">
+            <div class="lit-item-title">${escHtml(item.title||'')}</div>
+            <div class="lit-item-meta">${escHtml(item.authors||'')} · ${item.year||''} · ${escHtml(item.venue||'')} · <em>${escHtml(item.type||'')}</em></div>
+            <div style="display:flex;align-items:center;gap:.5rem;margin:.35rem 0;">
+              <span style="font-size:.78rem;padding:.2rem .6rem;border-radius:4px;font-weight:600;background:${lm.bg};color:${lm.color};">${lv}</span>
+              <span style="font-size:.82rem;color:#f59e0b;letter-spacing:1px;" title="Importance: ${impLbl}">${stars}</span>
+              <span style="font-size:.75rem;color:var(--text-muted);font-weight:500;">${impLbl}</span>
+            </div>
+            <div class="lit-item-why">${escHtml(item.why||'')}</div>
+            <div class="lit-item-actions">
+              <span class="lit-tag ${m.cls}">${m.icon} ${m.label}</span>
+              <button class="lit-action-btn" onclick="searchScholar('${escAttr(item.notebooklm_query||item.title)}')">🔎 Google Scholar</button>
+              <button class="lit-action-btn" onclick="searchSemanticScholar('${escAttr(item.title)}','${escAttr(item.authors)}')">🧪 Semantic Scholar</button>
+              <button class="lit-action-btn" id="add-${qid}" onclick="addToQueue(${JSON.stringify(item).replace(/"/g,'&quot;')},this,'${qid}')">+ Add to Notebook queue</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    });
+    html+=`</div></div>`;
+  }
+  html+=`</div>`;
+
+  // NotebookLM export panel
+  html+=`<div class="notebooklm-export">
+    <span>📓 <strong>NotebookLM queue:</strong> <span id="queueCount">0</span> works selected — export search queries to add as sources</span>
+    <div style="display:flex;gap:.5rem;">
+      <button class="export-btn" onclick="addAllToQueue(${JSON.stringify(cats).replace(/"/g,'&quot;')})">+ Add all</button>
+      <button class="export-btn" id="exportBtn" onclick="exportToNotebook()" disabled>Export search list</button>
+    </div>
+  </div>`;
+
+  document.getElementById('litResults').innerHTML=`<div class="card">${html}</div>`;
+}
+
+function addToQueue(item,btn,id){
+  const idx=notebookQueue.findIndex(x=>x.title===item.title);
+  if(idx>=0){notebookQueue.splice(idx,1);btn.textContent='+ Add to Notebook queue';btn.classList.remove('added');}
+  else{notebookQueue.push(item);btn.textContent='✓ In queue';btn.classList.add('added');}
+  updateQueueCount();
+}
+
+function addAllToQueue(cats){
+  if(!currentResults)return;
+  notebookQueue=[];
+  for(const c of cats){
+    (currentResults.categories[c]||[]).forEach(item=>notebookQueue.push(item));
+  }
+  // Mark all buttons
+  document.querySelectorAll('[id^="add-"]').forEach(btn=>{btn.textContent='✓ In queue';btn.classList.add('added');});
+  updateQueueCount();
+}
+
+function updateQueueCount(){
+  const el=document.getElementById('queueCount');
+  if(el)el.textContent=notebookQueue.length;
+  const exp=document.getElementById('exportBtn');
+  if(exp)exp.disabled=notebookQueue.length===0;
+}
+
+function exportToNotebook(){
+  if(!notebookQueue.length)return;
+  const topic=document.getElementById('litTopic').value.trim();
+  let txt=`# NotebookLM Literature Queue\nTopic: ${topic}\nGenerated: ${new Date().toLocaleDateString()}\nTotal: ${notebookQueue.length} works\n\n`;
+  txt+=`## How to add to NotebookLM\n1. Open NotebookLM and create/open your notebook\n2. Click "Add source" → "Website"\n3. Paste each Google Scholar search URL below\n4. Or search each title directly in Google Scholar and import the PDF\n\n`;
+  txt+=`## Works to import\n\n`;
+  notebookQueue.forEach((item,i)=>{
+    const q=encodeURIComponent(item.notebooklm_query||item.title);
+    const stars='★'.repeat(parseInt(item.importance)||3)+'☆'.repeat(5-(parseInt(item.importance)||3));
+    txt+=`${i+1}. **${item.title}**\n`;
+    txt+=`   Authors: ${item.authors} (${item.year})\n`;
+    txt+=`   Venue: ${item.venue}\n`;
+    txt+=`   Level: ${item.level||'—'}  |  Importance: ${stars} (${item.importance||'?'}/5)  |  Read order: ${item.read_order||'—'}\n`;
+    txt+=`   Why: ${item.why}\n`;
+    txt+=`   Scholar: https://scholar.google.com/scholar?q=${q}\n`;
+    txt+=`   Semantic: https://www.semanticscholar.org/search?q=${encodeURIComponent(item.title)}\n\n`;
+  });
+  const blob=new Blob([txt],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`notebooklm-${(topic||'literature').replace(/\s+/g,'-').toLowerCase()}-${Date.now()}.txt`;
+  a.click();
+}
+
+function searchScholar(q){
+  window.open('https://scholar.google.com/scholar?q='+encodeURIComponent(q),'_blank');
+}
+function searchSemanticScholar(title,authors){
+  window.open('https://www.semanticscholar.org/search?q='+encodeURIComponent(title+' '+authors)+'&sort=Relevance','_blank');
+}
+
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function escAttr(s){return String(s).replace(/'/g,"\\'").replace(/"/g,'&quot;');}
+
+// ── i18n ──────────────────────────────────────────────────────────────────────
+const i18n={
+  en:{
+    title:'🔬 Academic Prompt Lab',sub:'Advanced toolkit for deep analysis, interdisciplinary synthesis and epistemic guardrails',
+    lblType:'Desired Report Type:',typePlaceholder:'Describe the type of analysis you need...',
+    secSource:'Source Analysis',secInter:'Interdisciplinary Multi-source Synthesis',
+    lblFocus:'Specific Focus',focusPlaceholder:'Describe specific aspects to prioritize in the analysis...',
+    recommended:'(recommended)',hintTitle:'💡 For best results, include:',
+    lblGuardrail:'🛡️ Rigorous Mode (Guardrail)',descGuardrail:'Adds author/work references and reference list at the end',descGuardrailOn:'Active — author/work references and reference list included',
+    lblPodcast:'🎙️ Podcast Mode',descPodcast:'Scope control and anti-hallucination for Audio Overview',descPodcastOn:'Active — scope control and anti-hallucination included',
+    btnGenerate:'🚀 Generate Prompt',lblOutput:'Generated Prompt',copy:'Copy',copied:'Copied!',
+    charLimit:(n)=>`${n} characters (NotebookLM limit: 5000)`,
+    charWarn:(n)=>`⚠️ ${n} characters — exceeds NotebookLM limit (5000). Consider disabling Rigorous Mode or reducing Specific Focus.`,
+    alertType:'Please specify the desired report type.',
+    templates:[
+      {id:'reference',icon:'📋',label:'Reference File'},{id:'project',icon:'🎯',label:'Project Synthesis'},
+      {id:'essay',icon:'✍️',label:'Essay Questions'},{id:'themes',icon:'🗺️',label:'Theme Mapper'},
+      {id:'gaps',icon:'🔍',label:'Gap Analysis'},{id:'coding',icon:'🧬',label:'Thematic Coding'},
+      {id:'assumptions',icon:'🔎',label:'Assumption Map'},{id:'podcast',icon:'🎙️',label:'Podcast Script'},
+      {id:'dialectic',icon:'⚖️',label:'Dialectical Lens'},{id:'disillusion',icon:'🔓',label:'Disillusion Filter'},
+      {id:'antithesis',icon:'🔄',label:'Antithesis Method'},{id:'feynman',icon:'💡',label:'Feynman Technique'},
+      {id:'litmap',icon:'🌐',label:'Literature Map'},{id:'glossary',icon:'📖',label:'Contextual Glossary'},
+      {id:'timeline',icon:'📅',label:'Timeline'},
+    ],
+    interTemplates:[
+      {id:'cartography',icon:'🗂️',label:'Disciplinary Cartography'},{id:'convergences',icon:'↔️',label:'Convergences & Divergences'},
+      {id:'bridges',icon:'🌉',label:'Conceptual Bridges'},{id:'synthesis',icon:'🔀',label:'Synthesis Pathways'},
+      {id:'tension',icon:'⚡',label:'Productive Tensioning'},
+    ],
+    typeValues:{reference:'consultative reference file with citations and epistemological mapping',project:'thematic synthesis for original research development',essay:'extraction of complex essay questions and critical problematisations',themes:'macro-theme mapping with fundamental questions for in-depth discussion',gaps:'systematic analysis of methodological, theoretical and empirical gaps with derived research questions',coding:'thematic analysis with rigorous coding, pattern identification and triangulation of findings',assumptions:'mapping of hidden assumptions with development of grounded alternative interpretations',podcast:'modular podcast script with narrative architecture and implementable scripts for NotebookLM',dialectic:'structured academic debate between opposing perspectives grounded in the sources',disillusion:'critical analysis from the perspective of someone who examined and identified limitations of a given theory',antithesis:'identification of central theses and systematic development of counterpositions',feynman:'pedagogical analysis with conceptual clarification, gap identification and mental model construction',litmap:'systematic literature mapping with analysis of debates, traditions and theoretical frameworks',glossary:'contextual glossary with precise definitions of key terms extracted from the sources',timeline:'detailed chronological timeline with ordered events and main cast of characters',cartography:'disciplinary cartography mapping how each intellectual tradition inhabits the same problem',convergences:'systematic mapping of genuine convergences, irreducible divergences and zones of productive tension between heterogeneous sources',bridges:'identification of conceptual bridges and false cognates between distinct disciplinary traditions',synthesis:'mapping of possible synthesis pathways with explicit costs and trade-offs of each route',tension:'productive tensioning between sources from distinct traditions to generate illuminating epistemic friction'},
+    focusPlaceholders:{assumptions:'E.g.: the belief, theory or interpretation to be examined…',project:'E.g.: how the central concept connects to your project…',dialectic:'E.g.: the two competing perspectives…',disillusion:'E.g.: the theory or belief to be critically examined…',antithesis:'E.g.: which central thesis should have its antithesis developed…',podcast:'E.g.: target audience; approximate desired duration; tone…',cartography:'E.g.: list the disciplinary traditions present…',convergences:'E.g.: pair of traditions to compare…',bridges:'E.g.: a term that appears in distinct traditions…',synthesis:'E.g.: which central tension you want to resolve…',tension:'E.g.: the two sources or traditions to confront directly…'},
+    focusHints:{assumptions:'• The belief, theory or interpretation to be examined<br>• The field or context where it operates<br>• An initial suspicion about which assumption may be hidden',project:'• How the central concept connects to your project<br>• Relevant geographic or institutional context<br>• What type of transfer: conceptual, methodological, or empirical?',dialectic:'• The two competing perspectives<br>• The specific point of divergence<br>• Whether perspectives are in the sources or should be inferred',disillusion:'• The theory or belief to be critically examined<br>• What initially made it persuasive<br>• What generated the disillusionment',antithesis:'• Which central thesis to develop antithesis for<br>• Whether focus is ontological, methodological, or normative contradictions',podcast:'• Target audience (specialist or lay?)<br>• Approximate desired duration<br>• Tone: conversational, formal, provocative?<br>• Specific concept for the central "hook"?',cartography:'• List the disciplinary traditions present<br>• The central problem they all address<br>• Which tradition carries the most weight',convergences:'• Pair of traditions to compare<br>• A point of suspected apparent convergence<br>• A point of suspected irreducible divergence',bridges:'• A term appearing in distinct traditions with different meanings<br>• The disciplinary traditions involved',synthesis:'• Which central tension to resolve (or keep productive)<br>• What constraints your synthesis must not violate',tension:'• The two sources or traditions to confront directly<br>• Which aspect of the problem to illuminate through friction'},
+    guardrail:`\n\n**EPISTEMIC GUARDRAILS (ACTIVE)**:\n• When introducing relevant claims, mention the author and source work. Short paraphrases are preferable to extensive direct quotes.\n• Divergences between sources: expose without artificially harmonising.\n• Gaps: explicitly state what is not in the sources.\n• Multi-source synthesis: present what each source says separately before any synthesis. Mark syntheses as the analyst's interpretation.\n• Inferences: identify as interpretation.\n• At the end, include a bibliography in APA format for all works cited.`,
+    podcastMode:`\n\n**PODCAST MODE — ACTIVE GUIDELINES**:\n• STRICT SCOPE: Base discussion exclusively on the notebook's documents.\n• NO PREAMBLES: Start content directly.\n• NO DISCLAIMERS: Do not insert caveats about material limitations.\n• DOCUMENTARY ANCHORING: Every claim must be traceable to a passage from the source material.\n• AUDIO FORMAT: Use only direct scripts. Do not instruct intonation, pauses, music or vocal elements.`,
+    basePrompt:`Analyse the provided sources and produce a customised report of the type: **{TYPE}**\n\n**ANALYTICAL STRUCTURE**: Organise the report into functional sections suited to the specified objective.\n\n**INVESTIGATIVE COMPONENTS**: For each section, implement appropriate analytical strategies:\n- Conceptual extraction with terminological preservation where necessary\n- Argumentative mapping identifying logical and evidential structure\n- Identification of epistemological and methodological affiliations\n- Systematisation of disciplinary intersections and theoretical dialogues\n- Problematisation of internal tensions and methodological blind spots\n\n**OUTPUT MODALITIES**: Calibrate format according to intended function.\n\n**METHODOLOGICAL RIGOUR**: Maintain factual precision, textual economy and adequacy for postgraduate level.\n\n**GUIDING QUESTIONS**: Formulate analytical questions that require articulation of multiple aspects; demand theoretically grounded positioning; stimulate critical analysis of assumptions.\n\n**ACADEMIC CONNECTIVITY**: Identify articulations with other fields, related theoretical traditions and contemporary research agendas.`,
+    specificInstructions:{gaps:`\n\n**SPECIFIC GUIDELINES FOR GAP ANALYSIS**:\nIdentify systematically: (a) Methodological, (b) Theoretical, (c) Empirical/Contextual gaps. For each: brief description + evidencing source + derived research question.`,coding:`\n\n**SPECIFIC GUIDELINES FOR THEMATIC CODING**:\n1. Initial Coding: meaningful patterns, key phrases, preserved emic terminology.\n2. Theme Development: grouping into themes, hierarchies, frequency.\n3. Triangulation: coherence, alternative interpretations, tensions.`,assumptions:`\n\n**SPECIFIC GUIDELINES FOR ASSUMPTION MAP**:\n1. CONTEXTUALISATION — describe the theory/practice, why it seems natural.\n2. EXCAVATING FOUNDATIONS — identify underlying assumptions from most visible to most opaque.\n3. ALTERNATIVE INTERPRETATIONS — for each plausible alternative.\n4. REFLEXIVE SYNTHESIS — what the multiplicity reveals.`,podcast:`\n\n**SPECIFIC GUIDELINES FOR PODCAST SCRIPT**:\nFocus ONLY on content extracted directly from the sources. Use DIRECT SCRIPTS. Do NOT mention tone of voice, music, pauses. Segment 1: Opening. Segment 2: Development (3 conceptual points). Segment 3: Synthesis. Segment 4 (optional): Closing.`,dialectic:`\n\n**SPECIFIC GUIDELINES FOR DIALECTICAL LENS**:\n1. CENTRAL THESES — 2-3 theses with citations.\n2. OPPOSING PERSPECTIVES — PERSPECTIVE A and B for each thesis.\n3. DIALECTICAL DIALOGUE — specific frictions, counter-arguments.\n4. CRITICAL SYNTHESIS — unique insights, possible third ways.`,disillusion:`\n\n**SPECIFIC GUIDELINES FOR DISILLUSION FILTER**:\n1. RECONSTRUCTION — theory's promises and internal logic.\n2. GENEALOGY — unfulfilled promises, questionable assumptions.\n3. CRITICAL RE-READING — internal tensions, resistant evidence.\n4. ALTERNATIVE FRAMEWORK — reinterpretation of same phenomena.\n5. META-CRITICAL SYNTHESIS.`,antithesis:`\n\n**SPECIFIC GUIDELINES FOR ANTITHESIS METHOD**:\n1. THESES — 3-5 theses with precise formulation.\n2. ANTITHESES — counterposition grounded in sources.\n3. TENSION MAPPING — logical contradiction, dialectical tension, complementarity.\n4. SYNTHESIS STRATEGIES.\n5. DERIVED QUESTIONS.`,feynman:`\n\n**SPECIFIC GUIDELINES FOR FEYNMAN TECHNIQUE**:\n1. CONCEPTUAL CLARIFICATION — reformulate without jargon, everyday analogies.\n2. GAPS — understanding, justification, application.\n3. MENTAL MODELS — irreducible core, 2-3 analogies with limits.\n4. QUESTIONS — testing deep understanding.`,litmap:`\n\n**SPECIFIC GUIDELINES FOR LITERATURE MAP**:\n1. THEMATIC CLUSTERS — 4-6 groups.\n2. THEORETICAL FRAMEWORKS — traditions, key concepts, assumptions.\n3. METHODOLOGICAL APPROACHES — classification, innovations.\n4. CENTRAL DEBATES — 3-5 controversies.\n5. GAPS — thematic, methodological, theoretical.\n6. CITATION STRUCTURE — hubs, bridges between traditions.`,glossary:`\n\n**SPECIFIC GUIDELINES FOR CONTEXTUAL GLOSSARY**:\nExtract 10-20 key terms. For each: CONTEXTUAL DEFINITION (2-4 sentences) + ANALYTICAL EXPLANATION (1-2 paragraphs). Use: Contrastive Comparison, Exemplification, Historical tracing, Cross-entry connections.`,timeline:`\n\n**SPECIFIC GUIDELINES FOR TIMELINE**:\nPART 1 — EVENTS: Date | Event | Summary | Source | Status (CONFIRMED/INFERRED/UNCERTAIN).\nPART 2 — CAST: Full name | Role | Biography | Timeline appearances.\nCROSS-DOCUMENT SYNTHESIS: sequences only visible by combining sources.`,cartography:`\n\n**SPECIFIC GUIDELINES FOR DISCIPLINARY CARTOGRAPHY**:\n1. IDENTIFYING TRADITIONS — list disciplines, characteristic vocabulary, questions each can/cannot formulate.\n2. PROBLEM MAP — table for 3-5 central problems across traditions.\n3. COMPARATIVE VOCABULARY — cognates table.\n4. STRUCTURAL ASYMMETRIES — which tradition has more weight, what bias.\n5. RESULTING MAP — textual description of the disciplinary landscape.`,convergences:`\n\n**SPECIFIC GUIDELINES FOR CONVERGENCES & DIVERGENCES**:\nDistinguish: genuine vs apparent convergence; irreducible vs resolvable divergence.\n1. CONVERGENCE MAPPING — which sources, what they agree on, classification.\n2. DIVERGENCE MAPPING — type, irreducible or resolvable.\n3. ZONES OF PRODUCTIVE TENSION.\n4. SUMMARY TABLE.\n5. IMPLICATIONS.`,bridges:`\n\n**SPECIFIC GUIDELINES FOR CONCEPTUAL BRIDGES**:\n1. GENUINE COGNATES — same phenomenon, different vocabulary.\n2. FALSE COGNATES — same word, different phenomena.\n3. ORPHAN CONCEPTS — concepts with no equivalent in other traditions.\n4. BRIDGE MAP — general table.\n5. IMPLICATIONS FOR DIALOGUE.`,synthesis:`\n\n**SPECIFIC GUIDELINES FOR SYNTHESIS PATHWAYS**:\nSTEP 0: TENSION INVENTORY — ontological, epistemological, methodological, normative.\nSTEP 1: IDENTIFYING ROUTES — 2-4 pathways with logic, what each preserves/sacrifices.\nSTEP 2: SYNTHESIS OF SYNTHESES.\nSTEP 3: GROUNDED RECOMMENDATION (mark as interpretation).`,tension:`\n\n**SPECIFIC GUIDELINES FOR PRODUCTIVE TENSIONING**:\n1. SELECTING PRODUCTIVE PAIRS — 2-3 pairs from different traditions.\n2. CONFRONTATION PROTOCOL — what A would say about B and vice versa.\n3. HIGH-YIELD FRICTIONS — most productive conflict points.\n4. EMERGENT QUESTIONS — 5-8 questions only arising from tensioning.\n5. METHODOLOGICAL REFLECTION.`},
+  },
+  pt:{
+    title:'🔬 Laboratório de Prompts Acadêmicos',sub:'Toolkit avançado para análise profunda, síntese interdisciplinar e guardrails epistêmicos',
+    lblType:'Tipo de Relatório Desejado:',typePlaceholder:'Descreva o tipo de análise que você precisa...',
+    secSource:'Análise de Fonte(s)',secInter:'Síntese Multi-fonte Interdisciplinar',
+    lblFocus:'Foco Específico',focusPlaceholder:'Descreva aspectos específicos que devem ser priorizados na análise...',
+    recommended:'(recomendado)',hintTitle:'💡 Para melhores resultados, inclua:',
+    lblGuardrail:'🛡️ Modo Rigoroso (Guardrail)',descGuardrail:'Adiciona referências autor/obra e lista ABNT ao final',descGuardrailOn:'Ativo — referências autor/obra e lista ABNT ao final',
+    lblPodcast:'🎙️ Modo Podcast',descPodcast:'Controle de escopo e anti-alucinação para Audio Overview',descPodcastOn:'Ativo — controle de escopo e anti-alucinação incluídos',
+    btnGenerate:'🚀 Gerar Prompt',lblOutput:'Prompt Gerado',copy:'Copiar',copied:'Copiado!',
+    charLimit:(n)=>`${n} caracteres (limite NotebookLM: 5000)`,
+    charWarn:(n)=>`⚠️ ${n} caracteres — excede limite NotebookLM (5000).`,
+    alertType:'Por favor, especifique o tipo de relatório desejado.',
+    templates:[
+      {id:'reference',icon:'📋',label:'Arquivo de Referência'},{id:'project',icon:'🎯',label:'Síntese para Projeto'},
+      {id:'essay',icon:'✍️',label:'Questões Ensaísticas'},{id:'themes',icon:'🗺️',label:'Mapeador de Temas'},
+      {id:'gaps',icon:'🔍',label:'Análise de Lacunas'},{id:'coding',icon:'🧬',label:'Codificação Temática'},
+      {id:'assumptions',icon:'🔎',label:'Mapa de Pressupostos'},{id:'podcast',icon:'🎙️',label:'Roteiro Podcast'},
+      {id:'dialectic',icon:'⚖️',label:'Lente Dialética'},{id:'disillusion',icon:'🔓',label:'Filtro Desilusão'},
+      {id:'antithesis',icon:'🔄',label:'Método Antítese'},{id:'feynman',icon:'💡',label:'Técnica Feynman'},
+      {id:'litmap',icon:'🌐',label:'Mapa Literatura'},{id:'glossary',icon:'📖',label:'Definidor Contextual'},
+      {id:'timeline',icon:'📅',label:'Linha do Tempo'},
+    ],
+    interTemplates:[
+      {id:'cartography',icon:'🗂️',label:'Cartografia Disciplinar'},{id:'convergences',icon:'↔️',label:'Convergências & Divergências'},
+      {id:'bridges',icon:'🌉',label:'Pontes Conceituais'},{id:'synthesis',icon:'🔀',label:'Caminhos de Síntese'},
+      {id:'tension',icon:'⚡',label:'Tensionamento Produtivo'},
+    ],
+    typeValues:{reference:'arquivo de referência consultivo com citações e mapeamento epistemológico',project:'síntese temática para desenvolvimento de pesquisa original',essay:'extração de questões ensaísticas complexas e problematizações críticas',themes:'mapeamento de macrotemas com questões fundamentais para discussão aprofundada',gaps:'análise sistemática de lacunas metodológicas, teóricas e empíricas com questões de pesquisa derivadas',coding:'análise temática com codificação rigorosa, identificação de padrões e triangulação de achados',assumptions:'mapeamento de pressupostos ocultos com desenvolvimento de interpretações alternativas fundamentadas',podcast:'roteiro modular para podcast com arquitetura narrativa e scripts implementáveis no NotebookLM',dialectic:'debate acadêmico estruturado entre perspectivas opostas fundamentadas nas fontes',disillusion:'análise crítica sob perspectiva de quem examinou e identificou limitações de determinada teoria',antithesis:'identificação de teses centrais e desenvolvimento sistemático de contraposições',feynman:'análise pedagógica com clarificação conceitual, identificação de lacunas e construção de modelos mentais',litmap:'mapeamento sistemático de literatura com análise de debates, tradições e frameworks teóricos',glossary:'glossário contextual com definições precisas de termos-chave extraídos das fontes',timeline:'linha do tempo cronológica detalhada com eventos ordenados e elenco de personagens principais',cartography:'cartografia disciplinar mapeando como cada tradição intelectual habita o mesmo problema',convergences:'mapeamento sistemático de convergências genuínas, divergências irredutíveis e zonas de tensão produtiva entre fontes heterogêneas',bridges:'identificação de pontes conceituais e falsos cognatos entre tradições disciplinares distintas',synthesis:'mapeamento de caminhos de síntese possíveis com explicitação dos custos e sacrifícios de cada rota',tension:'tensionamento produtivo entre fontes de tradições distintas para gerar fricção epistêmica iluminadora'},
+    focusPlaceholders:{assumptions:'Ex: a crença, teoria ou interpretação que será examinada…',project:'Ex: como o conceito central se conecta ao seu projeto…',dialectic:'Ex: as duas perspectivas em disputa…',disillusion:'Ex: a teoria ou crença que será examinada criticamente…',antithesis:'Ex: qual tese central deve ter sua antítese desenvolvida…',podcast:'Ex: audiência-alvo; duração aproximada; tom…',cartography:'Ex: liste as tradições disciplinares presentes…',convergences:'Ex: par de tradições a comparar…',bridges:'Ex: um termo que aparece em tradições distintas…',synthesis:'Ex: qual tensão central você quer resolver…',tension:'Ex: as duas fontes ou tradições a confrontar diretamente…'},
+    focusHints:{assumptions:'• A crença, teoria ou interpretação que será examinada<br>• O campo ou contexto onde ela opera<br>• Uma suspeita inicial sobre que pressuposto pode estar oculto',project:'• Como o conceito central se conecta ao seu projeto<br>• Contexto geográfico ou institucional relevante<br>• Que tipo de transferência: conceitual, metodológica ou empírica?',dialectic:'• As duas perspectivas em disputa<br>• O ponto específico de divergência<br>• Se as perspectivas estão nas fontes ou devem ser inferidas',disillusion:'• A teoria ou crença que será examinada criticamente<br>• O que inicialmente a tornava persuasiva<br>• Que tipo de evidência gerou a desilusão',antithesis:'• Qual tese central deve ter sua antítese desenvolvida<br>• Se o foco é em contradições ontológicas, metodológicas ou normativas',podcast:'• Audiência-alvo (especializada ou leiga?)<br>• Duração aproximada desejada<br>• Tom: conversacional, formal, provocativo?<br>• Conceito específico para o "gancho" central?',cartography:'• Liste as tradições disciplinares presentes<br>• O problema central que todas tentam responder<br>• Qual tradição tem mais peso no notebook',convergences:'• Par de tradições a comparar<br>• Um ponto de convergência aparente suspeita<br>• Um ponto de divergência irredutível suspeita',bridges:'• Um termo que aparece em tradições distintas com possíveis significados diferentes<br>• As tradições disciplinares envolvidas',synthesis:'• Qual tensão central você quer resolver (ou manter produtiva)<br>• Que restrições sua síntese não pode violar',tension:'• As duas fontes ou tradições a confrontar diretamente<br>• Que aspecto do problema você quer iluminar com a fricção'},
+    guardrail:`\n\n**GUARDRAILS EPISTÊMICOS (ATIVOS)**:\n• Ao introduzir afirmações relevantes, mencione o autor e a obra. Paráfrases curtas são preferíveis.\n• Divergências: exponha sem harmonizar artificialmente.\n• Lacunas: declare explicitamente o que não está nas fontes.\n• Síntese multi-fonte: apresente o que cada fonte diz separadamente. Marque sínteses como interpretação.\n• Inferências: identifique como interpretação.\n• Ao final, inclua lista de referências no formato ABNT.`,
+    podcastMode:`\n\n**MODO PODCAST — DIRETRIZES ATIVAS**:\n• ESCOPO ESTRITO: baseie-se exclusivamente nos documentos do notebook.\n• SEM PREÂMBULOS: inicie o conteúdo diretamente.\n• SEM DISCLAIMERS: não insira ressalvas.\n• ÂNCORAGEM DOCUMENTAL: toda afirmação rastreável ao material de origem.\n• FORMATO DE ÁUDIO: use apenas scripts diretos.`,
+    basePrompt:`Analise as fontes fornecidas e produza um relatório customizado do tipo: **{TYPE}**\n\n**ESTRUTURA ANALÍTICA**: Organize o relatório em seções funcionais adequadas ao objetivo especificado.\n\n**COMPONENTES INVESTIGATIVOS**: Para cada seção, implemente estratégias analíticas apropriadas:\n- Extração conceitual com preservação terminológica quando necessário\n- Mapeamento argumentativo identificando estrutura lógica e evidencial\n- Identificação de filiações epistemológicas e metodológicas\n- Sistematização de intersecções disciplinares e diálogos teóricos\n- Problematização de tensões internas e pontos cegos metodológicos\n\n**RIGOR METODOLÓGICO**: Mantenha precisão factual, economia textual e adequação ao nível de pós-graduação.\n\n**QUESTÕES ORIENTADORAS**: Formule questões analíticas que exijam articulação de múltiplos aspectos.\n\n**CONECTIVIDADE ACADÊMICA**: Identifique articulações com outros campos e agenda de pesquisa contemporânea.`,
+    specificInstructions:{gaps:`\n\n**ORIENTAÇÕES PARA ANÁLISE DE LACUNAS**:\n(a) Metodológicas, (b) Teóricas, (c) Empíricas/Contextuais. Para cada: descrição + fonte + questão de pesquisa derivada.`,coding:`\n\n**ORIENTAÇÕES PARA CODIFICAÇÃO TEMÁTICA**:\n1. Codificação Inicial. 2. Desenvolvimento Temático. 3. Triangulação.`,assumptions:`\n\n**ORIENTAÇÕES PARA MAPA DE PRESSUPOSTOS**:\n1. CONTEXTUALIZAÇÃO. 2. ESCAVAÇÃO DE FUNDAMENTOS. 3. INTERPRETAÇÕES ALTERNATIVAS. 4. SÍNTESE REFLEXIVA.`,podcast:`\n\n**ORIENTAÇÕES PARA ROTEIRO DE PODCAST**:\nFoque APENAS em conteúdo das fontes. Use SCRIPTS DIRETOS. NÃO mencione tom, música, pausas.`,dialectic:`\n\n**ORIENTAÇÕES PARA LENTE DIALÉTICA**:\n1. TESES CENTRAIS. 2. PERSPECTIVAS OPOSTAS (A e B). 3. DIÁLOGO DIALÉTICO. 4. SÍNTESE CRÍTICA.`,disillusion:`\n\n**ORIENTAÇÕES PARA FILTRO DESILUSÃO**:\n1. RECONSTRUÇÃO. 2. GENEALOGIA DA DESILUSÃO. 3. RELEITURA CRÍTICA. 4. FRAMEWORK ALTERNATIVO. 5. SÍNTESE META-CRÍTICA.`,antithesis:`\n\n**ORIENTAÇÕES PARA MÉTODO ANTÍTESE**:\n1. TESES. 2. ANTÍTESES. 3. MAPEAMENTO DE TENSÕES. 4. ESTRATÉGIAS DE SÍNTESE. 5. QUESTÕES DERIVADAS.`,feynman:`\n\n**ORIENTAÇÕES PARA TÉCNICA FEYNMAN**:\n1. CLARIFICAÇÃO CONCEITUAL. 2. LACUNAS. 3. MODELOS MENTAIS. 4. QUESTÕES.`,litmap:`\n\n**ORIENTAÇÕES PARA MAPA DE LITERATURA**:\n1. CLUSTERS TEMÁTICOS. 2. FRAMEWORKS TEÓRICOS. 3. ABORDAGENS METODOLÓGICAS. 4. DEBATES CENTRAIS. 5. LACUNAS. 6. ESTRUTURA CITACIONAL.`,glossary:`\n\n**ORIENTAÇÕES PARA GLOSSÁRIO CONTEXTUAL**:\nExtraia 10-20 termos-chave. Para cada: DEFINIÇÃO CONTEXTUAL + EXPLICAÇÃO ANALÍTICA.`,timeline:`\n\n**ORIENTAÇÕES PARA LINHA DO TEMPO**:\nPARTE 1 — EVENTOS: Data | Evento | Resumo | Fonte | Status.\nPARTE 2 — ELENCO: Nome | Papel | Biografia.`,cartography:`\n\n**ORIENTAÇÕES PARA CARTOGRAFIA DISCIPLINAR**:\n1. IDENTIFICAÇÃO DE TRADIÇÕES. 2. MAPA POR PROBLEMA (tabela). 3. VOCABULÁRIO COMPARADO. 4. ASSIMETRIAS ESTRUTURAIS. 5. MAPA RESULTANTE.`,convergences:`\n\n**ORIENTAÇÕES PARA CONVERGÊNCIAS & DIVERGÊNCIAS**:\n1. MAPEAMENTO DE CONVERGÊNCIAS. 2. MAPEAMENTO DE DIVERGÊNCIAS. 3. ZONAS DE TENSÃO PRODUTIVA. 4. TABELA SÍNTESE. 5. IMPLICAÇÕES.`,bridges:`\n\n**ORIENTAÇÕES PARA PONTES CONCEITUAIS**:\n1. COGNATOS GENUÍNOS. 2. FALSOS COGNATOS. 3. CONCEITOS ÓRFÃOS. 4. MAPA DE PONTES. 5. IMPLICAÇÕES PARA DIÁLOGO.`,synthesis:`\n\n**ORIENTAÇÕES PARA CAMINHOS DE SÍNTESE**:\nPASSO 0: INVENTÁRIO DE TENSÕES. PASSO 1: IDENTIFICAÇÃO DE ROTAS. PASSO 2: SÍNTESE DAS SÍNTESES. PASSO 3: RECOMENDAÇÃO FUNDAMENTADA.`,tension:`\n\n**ORIENTAÇÕES PARA TENSIONAMENTO PRODUTIVO**:\n1. SELEÇÃO DE PARES PRODUTIVOS. 2. PROTOCOLO DE CONFRONTO. 3. FRICÇÕES DE ALTO RENDIMENTO. 4. QUESTÕES EMERGENTES. 5. REFLEXÃO METODOLÓGICA.`},
+  }
+};
+
+// ── Render templates ──────────────────────────────────────────────────────────
+function renderTemplates(){
+  const t=i18n[lang];
+  document.getElementById('tpl-base').innerHTML=t.templates.map(tp=>`<div class="template-btn${activeTemplate===tp.id?' active':''}" onclick="sel('${tp.id}')"><span>${tp.icon}</span> ${tp.label}</div>`).join('');
+  document.getElementById('tpl-inter').innerHTML=t.interTemplates.map(tp=>`<div class="template-btn inter${activeTemplate===tp.id?' active':''}" onclick="sel('${tp.id}')"><span>${tp.icon}</span> ${tp.label}</div>`).join('');
+}
+
+function applyStrings(){
+  const t=i18n[lang];
+  document.getElementById('h-title').textContent=t.title;
+  document.getElementById('h-sub').textContent=t.sub;
+  document.getElementById('lbl-type').textContent=t.lblType;
+  document.getElementById('reportType').placeholder=t.typePlaceholder;
+  document.getElementById('sec-source').childNodes[0].textContent=t.secSource;
+  document.getElementById('sec-inter').childNodes[0].textContent=t.secInter;
+  document.getElementById('lbl-focus').childNodes[0].textContent=t.lblFocus+' ';
+  document.getElementById('recommendedLabel').textContent=t.recommended;
+  document.getElementById('focusHintTitle').textContent=t.hintTitle;
+  document.getElementById('customFocus').placeholder=t.focusPlaceholder;
+  document.getElementById('lbl-guardrail').textContent=t.lblGuardrail;
+  document.getElementById('desc-guardrail').textContent=guardrailOn?t.descGuardrailOn:t.descGuardrail;
+  document.getElementById('lbl-podcast').textContent=t.lblPodcast;
+  document.getElementById('desc-podcast').textContent=podcastOn?t.descPodcastOn:t.descPodcast;
+  document.getElementById('btn-generate').textContent=t.btnGenerate;
+  document.getElementById('lbl-output').textContent=t.lblOutput;
+  document.getElementById('copyText').textContent=t.copy;
+  renderTemplates();
+  if(activeTemplate){
+    const tv=t.typeValues[activeTemplate];
+    if(tv)document.getElementById('reportType').value=tv;
+    const hint=t.focusHints[activeTemplate];
+    if(hint){document.getElementById('focusHintText').innerHTML=hint;document.getElementById('focusHintBox').style.display='block';document.getElementById('recommendedLabel').style.display='inline';}
+    else{document.getElementById('focusHintBox').style.display='none';document.getElementById('recommendedLabel').style.display='none';}
+  }
+}
+
+function setLang(l){
+  lang=l;
+  document.getElementById('btnEN').classList.toggle('active',l==='en');
+  document.getElementById('btnPT').classList.toggle('active',l==='pt');
+  applyStrings();
+}
+
+function sel(id){
+  activeTemplate=id;
+  const t=i18n[lang];
+  document.getElementById('reportType').value=t.typeValues[id]||'';
+  const cf=document.getElementById('customFocus');
+  cf.placeholder=t.focusPlaceholders[id]||t.focusPlaceholder;
+  const rl=document.getElementById('recommendedLabel');
+  const hintBox=document.getElementById('focusHintBox');
+  const hintText=document.getElementById('focusHintText');
+  if(t.focusHints[id]){cf.classList.add('focus-recommended');rl.style.display='inline';hintText.innerHTML=t.focusHints[id];hintBox.style.display='block';}
+  else{cf.classList.remove('focus-recommended');rl.style.display='none';hintBox.style.display='none';}
+  renderTemplates();
+}
+
+function toggleGuardrail(){
+  guardrailOn=!guardrailOn;
+  document.getElementById('toggleSwitch').classList.toggle('on',guardrailOn);
+  document.getElementById('guardrailToggle').classList.toggle('on',guardrailOn);
+  document.getElementById('desc-guardrail').textContent=guardrailOn?i18n[lang].descGuardrailOn:i18n[lang].descGuardrail;
+}
+function togglePodcast(){
+  podcastOn=!podcastOn;
+  document.getElementById('podcastSwitch').classList.toggle('on',podcastOn);
+  document.getElementById('podcastToggle').classList.toggle('on',podcastOn);
+  document.getElementById('desc-podcast').textContent=podcastOn?i18n[lang].descPodcastOn:i18n[lang].descPodcast;
+}
+
+function generatePrompt(){
+  const t=i18n[lang];
+  const reportType=document.getElementById('reportType').value.trim();
+  const customFocus=document.getElementById('customFocus').value.trim();
+  if(!reportType){alert(t.alertType);return;}
+  let prompt=t.basePrompt.replace('{TYPE}',reportType);
+  if(activeTemplate&&t.specificInstructions[activeTemplate])prompt+=t.specificInstructions[activeTemplate];
+  if(customFocus)prompt+=`\n\n**${lang==='pt'?'FOCO ESPECÍFICO':'SPECIFIC FOCUS'}**: ${customFocus}`;
+  if(guardrailOn)prompt+=t.guardrail;
+  if(podcastOn)prompt+=t.podcastMode;
+  prompt+=`\n\n${lang==='pt'?'Adapte automaticamente profundidade analítica, ênfases conceituais e modalidade de apresentação conforme especificações do relatório solicitado.':'Automatically adapt analytical depth, conceptual emphases and presentation modality according to the specifications of the requested report.'}`;
+  document.getElementById('promptOutput').textContent=prompt;
+  const len=prompt.length;
+  const cc=document.getElementById('charCount');
+  cc.innerHTML=len>5000?`<span class="warning-text">${t.charWarn(len)}</span>`:t.charLimit(len);
+  document.getElementById('outputSection').style.display='block';
+  document.getElementById('outputSection').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function copyPrompt(){
+  const t=i18n[lang];
+  navigator.clipboard.writeText(document.getElementById('promptOutput').textContent).then(()=>{
+    const btn=document.querySelector('.copy-btn');
+    btn.classList.add('copied');
+    document.getElementById('copyIcon').textContent='✓';
+    document.getElementById('copyText').textContent=t.copied;
+    setTimeout(()=>{btn.classList.remove('copied');document.getElementById('copyIcon').textContent='📋';document.getElementById('copyText').textContent=t.copy;},2000);
+  }).catch(()=>alert('Copy failed — please select and copy manually.'));
+}
+
+applyStrings();
+</script>
+</body>
+</html>
